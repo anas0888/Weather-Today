@@ -1,116 +1,1172 @@
+/* =========================================================
+   Minecraft Weather Station
+   ========================================================= */
+
+:root {
+  --ink: #1c1208;
+  --wood-dark: #2a1708;
+  --wood-light: #d9ad75;
+  --grass: #6abe30;
+  --grass-light: #8edb4c;
+  --grass-dark: #4a7f1e;
+  --stone-dark: #222222;
+  --stone-light: #5f5f5f;
+  --sky-top: #5aa7ff;
+  --sky-bottom: #c9ecff;
+  --gold: #ffd93d;
+  --red: #ff4b4b;
+  --white: #ffffff;
+  --font-pixel: "Press Start 2P", "Courier New", monospace;
+  --font-body: "VT323", "Courier New", monospace;
+}
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
 }
 
 body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+  min-height: 100vh;
+  min-height: 100svh;
 
-    font-family: Arial, sans-serif;
-    background: #eef2f5;
-    color: #1f2933;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 4vw, 40px);
+  overflow-x: hidden;
+
+  position: relative;
+
+  font-family: var(--font-body);
+  color: var(--ink);
+
+  background: linear-gradient(
+    180deg,
+    var(--sky-top) 0%,
+    #8ccaff 55%,
+    var(--sky-bottom) 100%
+  );
+
+  image-rendering: pixelated;
 }
+
+/* Subtle pixel grid over the whole scene */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 8px 8px;
+
+  mix-blend-mode: soft-light;
+}
+
+::selection {
+  background: var(--grass-light);
+  color: var(--wood-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   Background scene
+   ========================================================= */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Sun */
+
+.sun {
+  position: absolute;
+  top: 8%;
+  right: 9%;
+
+  width: clamp(54px, 8vw, 84px);
+  aspect-ratio: 1;
+
+  background: var(--gold);
+  box-shadow:
+    inset -8px -8px 0 #f0a500,
+    inset 8px 8px 0 #fff3a3,
+    0 0 0 6px rgba(255, 217, 61, 0.22),
+    0 0 48px rgba(255, 217, 61, 0.55);
+
+  animation: sunPulse 4s ease-in-out infinite;
+}
+
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% 0 / 12% 12% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 50% 100% / 12% 12% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 0 50% / 12% 12% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 100% 50% / 12% 12% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 10% 10% / 9% 9% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 90% 10% / 9% 9% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 10% 90% / 9% 9% no-repeat,
+    linear-gradient(var(--gold), var(--gold)) 90% 90% / 9% 9% no-repeat;
+}
+
+/* Clouds */
+
+.cloud {
+  position: absolute;
+  left: -25%;
+
+  width: 88px;
+  height: 28px;
+
+  background: #ffffff;
+  box-shadow:
+    inset 0 -7px 0 #d7e8f5,
+    0 0 0 4px rgba(255, 255, 255, 0.16);
+
+  opacity: 0.92;
+  will-change: transform;
+
+  animation: drift var(--dur, 70s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.cloud::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  bottom: 100%;
+
+  width: 44px;
+  height: 20px;
+
+  background: #ffffff;
+  box-shadow: 26px 0 0 #ffffff;
+}
+
+.cloud::after {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 7px;
+
+  width: 22px;
+  height: 21px;
+
+  background: #ffffff;
+}
+
+.cloud--1 {
+  top: 13%;
+  --dur: 85s;
+  --scale: 1;
+}
+
+.cloud--2 {
+  top: 27%;
+  --dur: 115s;
+  --delay: -45s;
+  --scale: 0.72;
+  opacity: 0.75;
+}
+
+.cloud--3 {
+  top: 7%;
+  --dur: 95s;
+  --delay: -70s;
+  --scale: 0.55;
+  opacity: 0.65;
+}
+
+.cloud--4 {
+  top: 42%;
+  --dur: 135s;
+  --delay: -20s;
+  --scale: 0.9;
+  opacity: 0.55;
+}
+
+/* Blocky hills */
+
+.hills {
+  position: absolute;
+  left: -5%;
+  bottom: 96px;
+
+  width: 110%;
+  height: 200px;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 48px,
+      rgba(255, 255, 255, 0.04) 48px 96px
+    ),
+    linear-gradient(180deg, #5da832, #4a7f1e);
+}
+
+.hills--back {
+  bottom: 104px;
+  height: 260px;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 64px,
+      rgba(0, 0, 0, 0.05) 64px 128px
+    ),
+    linear-gradient(180deg, #4d8f2a, #3f6e18);
+  opacity: 0.85;
+  transform: scaleX(-1);
+
+  clip-path: polygon(
+    0 100%,
+    0 58%,
+    7% 58%,
+    7% 40%,
+    15% 40%,
+    15% 26%,
+    23% 26%,
+    23% 42%,
+    31% 42%,
+    31% 55%,
+    43% 55%,
+    43% 38%,
+    51% 38%,
+    51% 22%,
+    61% 22%,
+    61% 38%,
+    71% 38%,
+    71% 52%,
+    83% 52%,
+    83% 34%,
+    91% 34%,
+    91% 50%,
+    100% 50%,
+    100% 100%
+  );
+}
+
+.hills--front {
+  clip-path: polygon(
+    0 100%,
+    0 70%,
+    9% 70%,
+    9% 54%,
+    18% 54%,
+    18% 66%,
+    30% 66%,
+    30% 48%,
+    40% 48%,
+    40% 62%,
+    52% 62%,
+    52% 44%,
+    62% 44%,
+    62% 60%,
+    74% 60%,
+    74% 50%,
+    86% 50%,
+    86% 64%,
+    94% 64%,
+    94% 56%,
+    100% 56%,
+    100% 100%
+  );
+}
+
+/* Ground: grass on top, dirt below */
+
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 104px;
+
+  background-color: #8b5a2b;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      var(--grass) 0 16px,
+      #74cc38 16px 32px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--grass-dark) 0 8px,
+      #3b6616 8px 16px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #8b5a2b 0 32px,
+      #7d4f25 32px 64px
+    );
+  background-position:
+    0 0,
+    0 18px,
+    0 24px;
+  background-size:
+    100% 18px,
+    100% 6px,
+    100% calc(100% - 24px);
+  background-repeat: no-repeat;
+
+  box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.12);
+}
+
+.ground::before {
+  content: "";
+  position: absolute;
+  inset: 24px 0 0;
+
+  background-image:
+    radial-gradient(
+      circle at 12% 25%,
+      rgba(74, 44, 18, 0.55) 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 62% 68%,
+      rgba(74, 44, 18, 0.45) 2px,
+      transparent 2.5px
+    ),
+    radial-gradient(
+      circle at 84% 30%,
+      rgba(255, 255, 255, 0.08) 2px,
+      transparent 2.5px
+    );
+  background-size: 64px 48px, 88px 56px, 72px 40px;
+
+  image-rendering: pixelated;
+}
+
+/* Blocky trees */
+
+.tree {
+  position: absolute;
+  bottom: 88px;
+  z-index: 1;
+
+  width: 22px;
+  height: 92px;
+
+  background: #6b4a2b;
+  border: 4px solid #3a2412;
+  box-shadow:
+    inset -5px 0 0 #4b3018,
+    inset 5px 0 0 #8a5d30;
+}
+
+.tree::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 54px;
+
+  width: 96px;
+  height: 68px;
+
+  transform: translateX(-50%);
+
+  background: #3f8f2a;
+  border: 4px solid #265416;
+  box-shadow:
+    inset 0 8px 0 #5fb63a,
+    inset 0 -8px 0 #2f6b1e,
+    inset 8px 0 0 rgba(255, 255, 255, 0.08),
+    inset -8px 0 0 rgba(0, 0, 0, 0.12);
+}
+
+.tree::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 104px;
+
+  width: 56px;
+  height: 32px;
+
+  transform: translateX(-50%);
+
+  background: #4ca32f;
+  border: 4px solid #265416;
+  box-shadow:
+    inset 0 6px 0 #6fc84a,
+    inset 0 -6px 0 #2f6b1e;
+}
+
+.tree--left {
+  left: 4%;
+}
+
+.tree--right {
+  right: 5%;
+  bottom: 80px;
+  transform: scale(0.85);
+}
+
+/* Tiny pixel flowers */
+
+.flower {
+  position: absolute;
+  bottom: 96px;
+
+  width: 4px;
+  height: 14px;
+
+  background: var(--grass-dark);
+  border: 1px solid #2f5413;
+}
+
+.flower::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9px;
+
+  width: 10px;
+  height: 10px;
+
+  transform: translateX(-50%);
+
+  background: var(--red);
+  border: 2px solid #6b0f0f;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.flower--1 {
+  left: 22%;
+}
+
+.flower--2 {
+  left: 78%;
+  bottom: 90px;
+  transform: scale(0.8);
+}
+
+.flower--3 {
+  left: 88%;
+  bottom: 102px;
+  transform: scale(0.65);
+}
+
+/* =========================================================
+   Weather card
+   ========================================================= */
 
 .weatherCard {
-    width: 100%;
-    max-width: 420px;
-    padding: 35px;
+  position: relative;
+  z-index: 2;
 
-    background: #ffffff;
-    border-radius: 24px;
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+  padding: 0 24px 22px;
 
-    box-shadow: 0 15px 40px rgba(31, 41, 51, 0.10);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 60px,
+      rgba(58, 36, 18, 0.18) 60px 64px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 30px,
+      rgba(255, 255, 255, 0.05) 30px 32px
+    ),
+    linear-gradient(180deg, #bd8b55 0%, #a26f3d 100%);
 
-    text-align: center;
+  border: 5px solid var(--wood-dark);
+  box-shadow:
+    inset 0 5px 0 var(--wood-light),
+    inset 0 -5px 0 #7d4f27,
+    inset 5px 0 0 rgba(255, 222, 170, 0.22),
+    inset -5px 0 0 rgba(64, 38, 17, 0.4),
+    0 12px 0 rgba(31, 58, 15, 0.35),
+    0 24px 36px rgba(18, 40, 8, 0.35);
+
+  image-rendering: pixelated;
+  animation: cardIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* Search */
+/* Grass growing over the top edge of the wooden card */
+
+.cardGrass {
+  position: relative;
+
+  height: 20px;
+  margin: 0 -24px 16px;
+
+  background: linear-gradient(
+    180deg,
+    var(--grass-light) 0 6px,
+    var(--grass) 6px 13px,
+    var(--grass-dark) 13px 100%
+  );
+
+  border-bottom: 4px solid #365f14;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cardGrass::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+
+  height: 6px;
+
+  background: repeating-linear-gradient(
+    90deg,
+    var(--grass-dark) 0 12px,
+    transparent 12px 24px
+  );
+}
+
+/* Minecraft-style splash text */
+
+.splash {
+  position: absolute;
+  top: -22px;
+  right: 14px;
+  z-index: 3;
+
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: clamp(7px, 1.2vw, 10px);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--wood-dark);
+
+  transform: rotate(-6deg);
+  animation: splashPulse 2.4s ease-in-out infinite;
+
+  pointer-events: none;
+}
+
+/* Top status bar */
+
+.cardBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 16px;
+  padding: 8px 10px;
+
+  background: #2b190b;
+  border: 3px solid #1a0e05;
+  box-shadow:
+    inset 0 3px 0 #4a2c14,
+    inset 0 -3px 0 #120903;
+
+  color: #f6dcaa;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.grassIcon {
+  flex: 0 0 auto;
+
+  width: 20px;
+  height: 20px;
+
+  background: linear-gradient(
+    180deg,
+    var(--grass-light) 0 5px,
+    var(--grass) 5px 9px,
+    #8b5a2b 9px 100%
+  );
+
+  border: 2px solid #1a0e05;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.22),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.barText {
+  flex: 1;
+}
+
+.signal {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+
+  height: 14px;
+}
+
+.signal i {
+  display: block;
+
+  width: 4px;
+
+  background: var(--grass-light);
+  border: 1px solid #1a0e05;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.signal i:nth-child(1) {
+  height: 5px;
+}
+
+.signal i:nth-child(2) {
+  height: 9px;
+}
+
+.signal i:nth-child(3) {
+  height: 13px;
+}
+
+/* =========================================================
+   Search
+   ========================================================= */
 
 .searchForm {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 35px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 
 .searchCity {
-    flex: 1;
-    min-width: 0;
+  flex: 1;
+  min-width: 0;
 
-    padding: 13px 16px;
+  padding: 13px 14px;
 
-    border: 1px solid #d8dee5;
-    border-radius: 12px;
+  background: #1f1f1f;
+  border: 4px solid #5a5a5a;
+  box-shadow:
+    inset 3px 3px 0 #0c0c0c,
+    inset -3px -3px 0 #3d3d3d,
+    0 0 0 2px #1a1a1a;
 
-    font-size: 15px;
-    outline: none;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.5px;
 
-    transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  caret-color: var(--grass-light);
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.searchCity::placeholder {
+  color: #8b8b8b;
+  opacity: 1;
 }
 
 .searchCity:focus {
-    border-color: #7c8da6;
-    box-shadow: 0 0 0 3px rgba(124, 141, 166, 0.12);
+  border-color: var(--grass-light);
+  box-shadow:
+    inset 3px 3px 0 #0c0c0c,
+    inset -3px -3px 0 #3d3d3d,
+    0 0 0 2px #1a1a1a,
+    0 0 0 5px rgba(126, 217, 87, 0.28);
 }
 
 .searchBtn {
-    padding: 13px 18px;
+  flex: 0 0 auto;
 
-    border: none;
-    border-radius: 12px;
+  padding: 12px 16px;
 
-    background: #334155;
-    color: white;
+  background: linear-gradient(
+    180deg,
+    var(--grass-light) 0 6px,
+    var(--grass) 6px 100%
+  );
 
-    font-size: 15px;
-    cursor: pointer;
+  border: 4px solid var(--wood-dark);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.35),
+    inset -3px -3px 0 rgba(38, 84, 22, 0.55),
+    0 4px 0 #2f5413;
 
-    transition: background 0.2s, transform 0.2s;
+  color: #173307;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  line-height: 1.5;
+  text-transform: uppercase;
+
+  cursor: pointer;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.15s ease;
 }
 
 .searchBtn:hover {
-    background: #1e293b;
+  filter: brightness(1.08);
 }
 
 .searchBtn:active {
-    transform: translateY(1px);
+  transform: translateY(4px);
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.2),
+    inset -3px -3px 0 rgba(38, 84, 22, 0.55);
 }
 
-/* Weather information */
+/* =========================================================
+   Weather readout
+   ========================================================= */
+
+.weatherDisplay {
+  position: relative;
+
+  padding: 18px 18px 20px;
+
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 22px,
+      rgba(255, 255, 255, 0.035) 22px 24px
+    ),
+    linear-gradient(180deg, #454545 0%, #303030 100%);
+
+  border: 4px solid #1a1a1a;
+  box-shadow:
+    inset 4px 4px 0 var(--stone-light),
+    inset -4px -4px 0 var(--stone-dark),
+    0 4px 0 var(--wood-dark);
+
+  color: var(--white);
+  text-align: center;
+  overflow: hidden;
+}
+
+.weatherDisplay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(126, 217, 87, 0.16),
+    transparent 62%
+  );
+
+  pointer-events: none;
+}
+
+/* City name on a small wooden sign */
 
 .city {
-    margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
 
-    font-size: 30px;
-    font-weight: 600;
-    letter-spacing: -0.5px;
+  display: inline-block;
+  max-width: 100%;
+
+  margin: 0 auto 18px;
+  padding: 8px 14px;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 28px,
+      rgba(90, 55, 25, 0.14) 28px 30px
+    ),
+    linear-gradient(180deg, #d8b47e, #b98a54);
+
+  border: 3px solid #3a2412;
+  box-shadow:
+    inset 3px 3px 0 #e8c99a,
+    inset -3px -3px 0 #8a5d30,
+    0 3px 0 #1f1207;
+
+  color: #2b190b;
+  font-family: var(--font-pixel);
+  font-size: clamp(13px, 3.2vw, 18px);
+  line-height: 1.6;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+
+  word-break: break-word;
+}
+
+.city:empty::before {
+  content: "Unknown Land";
+  color: #7a5730;
+  opacity: 0.85;
+}
+
+.weatherBody {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.weatherIcon {
+  flex: 0 0 auto;
+
+  width: 82px;
+  height: 82px;
+
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.55));
+  animation: iconBob 3.6s ease-in-out infinite;
+}
+
+.weatherIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.weatherText {
+  min-width: 0;
+  text-align: left;
 }
 
 .temperature {
-    margin-bottom: 8px;
+  margin: 0 0 6px;
 
-    font-size: 56px;
-    font-weight: 300;
-    letter-spacing: -2px;
+  font-family: var(--font-pixel);
+  font-size: clamp(36px, 8vw, 52px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+
+  color: var(--white);
+  text-shadow:
+    3px 3px 0 #1a1a1a,
+    6px 6px 0 rgba(0, 0, 0, 0.28);
+
+  white-space: nowrap;
+}
+
+.temperature::after {
+  content: "°C";
+  display: inline-block;
+
+  margin-left: 6px;
+
+  font-size: 0.34em;
+  letter-spacing: 0;
+  vertical-align: top;
+
+  color: var(--grass-light);
+  text-shadow: 2px 2px 0 #1a1a1a;
+}
+
+.temperature:empty::before {
+  content: "--";
+  color: #8a8a8a;
+  text-shadow: 3px 3px 0 #1a1a1a;
+}
+
+.temperature:empty::after {
+  display: none;
 }
 
 .description {
-    font-size: 17px;
-    color: #64748b;
-    text-transform: capitalize;
+  min-height: 1.15em;
+  margin: 0;
+
+  font-family: var(--font-body);
+  font-size: clamp(20px, 4.5vw, 26px);
+  line-height: 1.1;
+
+  color: #d7f7c2;
+  text-transform: capitalize;
+  text-shadow: 2px 2px 0 #1a1a1a;
 }
 
-/* Error */
+.description:empty::before {
+  content: "Search a city to check the weather";
+  color: #a7b8a1;
+  font-size: 0.88em;
+  text-transform: none;
+}
+
+/* Bottom HUD row */
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 14px;
+  padding: 0 2px;
+
+  color: #f3d7a5;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  line-height: 1.6;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 var(--wood-dark);
+}
+
+.hearts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heart {
+  position: relative;
+  display: inline-block;
+
+  width: 13px;
+  height: 13px;
+}
+
+.heart::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(180deg, #ff6b6b, #e53935);
+
+  clip-path: polygon(
+    0 20%,
+    20% 20%,
+    20% 0,
+    40% 0,
+    40% 20%,
+    60% 20%,
+    60% 0,
+    80% 0,
+    80% 20%,
+    100% 20%,
+    100% 60%,
+    80% 60%,
+    80% 80%,
+    60% 80%,
+    60% 100%,
+    40% 100%,
+    40% 80%,
+    20% 80%,
+    20% 60%,
+    0 60%
+  );
+
+  filter: drop-shadow(2px 2px 0 #5e0b0b);
+}
+
+.biome {
+  white-space: nowrap;
+}
+
+/* Error created by index.js */
 
 .error {
-    margin-top: 20px;
+  position: relative;
+  z-index: 1;
 
-    font-size: 16px;
-    font-weight: 500;
+  margin: 14px 0 0;
+  padding: 12px 14px;
 
-    color: #b45353;
+  background: #4a1515;
+  border: 4px solid #2a0b0b;
+  box-shadow:
+    inset 3px 3px 0 #7a2a2a,
+    inset -3px -3px 0 #1a0505,
+    0 4px 0 #1f1207;
+
+  color: #ffb3b3;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.8;
+  text-align: center;
+  text-transform: uppercase;
+
+  animation: errorShake 0.45s ease-in-out;
+}
+
+.error::before {
+  content: "! ";
+  color: var(--gold);
+}
+
+/* =========================================================
+   Animations
+   ========================================================= */
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(0) scale(var(--scale, 1));
+  }
+  to {
+    transform: translateX(160vw) scale(var(--scale, 1));
+  }
+}
+
+@keyframes sunPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes iconBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes splashPulse {
+  0%,
+  100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(-6deg) scale(1.06);
+  }
+}
+
+@keyframes errorShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 900px) {
+  .tree {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .flower {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .weatherCard {
+    padding: 0 18px 18px;
+  }
+
+  .cardGrass {
+    margin: 0 -18px 14px;
+  }
+
+  .cardBar {
+    font-size: 7px;
+  }
+
+  .splash {
+    display: none;
+  }
+
+  .weatherDisplay {
+    padding: 16px 14px 18px;
+  }
+
+  .city {
+    font-size: clamp(11px, 3.6vw, 16px);
+  }
+
+  .weatherIcon {
+    width: 70px;
+    height: 70px;
+  }
+
+  .cardFooter {
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 400px) {
+  .searchForm {
+    flex-direction: column;
+  }
+
+  .searchBtn {
+    width: 100%;
+  }
+
+  .weatherBody {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .weatherText {
+    text-align: center;
+  }
+}
+
+@media (max-height: 620px) {
+  .splash {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
